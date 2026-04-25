@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Skills Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06080f;
+    --surface: #0d1117;
+    --surface2: #161b27;
+    --border: #1e2736;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #e8edf5;
+    --muted: #6b7a99;
+    --success: #10b981;
+    --danger: #ef4444;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(6,8,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+    max-width: 1400px;
+    margin: auto;
+    gap: 1.5rem;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    white-space: nowrap;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .logo span { color: var(--accent3); -webkit-text-fill-color: var(--accent3); }
+  .search-box {
+    flex: 1;
+    max-width: 420px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 1rem 0.5rem 2.4rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box input::placeholder { color: var(--muted); }
+  .search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .icon-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), #4f46e5);
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1.2rem;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  /* NOTICE BOARD */
+  .notice-bar {
+    background: linear-gradient(90deg, var(--accent2)22, var(--accent)22);
+    border-bottom: 1px solid var(--border);
+    padding: 0.4rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    overflow: hidden;
+  }
+  .notice-label {
+    background: var(--accent3);
+    color: #000;
+    padding: 0.15rem 0.6rem;
+    border-radius: 4px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-size: 0.75rem;
+  }
+  .notice-scroll {
+    overflow: hidden;
+    flex: 1;
+  }
+  .notice-text {
+    display: inline-block;
+    white-space: nowrap;
+    animation: marquee 25s linear infinite;
+    color: var(--muted);
+  }
+  @keyframes marquee { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    display: flex;
+    gap: 0;
+    max-width: 1400px;
+    margin: auto;
+    padding: 0 2rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-link {
+    padding: 0.85rem 1.1rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 500;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .nav-link:hover, .nav-link.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* MAIN */
+  main { max-width: 1400px; margin: auto; padding: 2rem; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4rem 3rem;
+    margin-bottom: 2rem;
+    overflow: hidden;
+    text-align: center;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, #7c3aed33, transparent),
+                radial-gradient(ellipse 60% 40% at 80% 100%, #00e5ff18, transparent);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--accent2)22;
+    border: 1px solid var(--accent2)55;
+    border-radius: 100px;
+    padding: 0.35rem 1rem;
+    font-size: 0.78rem;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #fff 40%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 600px;
+    margin: 0 auto 2rem;
+    line-height: 1.7;
+  }
+  .hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.45rem 1rem;
+    font-size: 0.8rem;
+    color: var(--text);
+    transition: border-color 0.2s;
+  }
+  .pill:hover { border-color: var(--accent); }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.65rem 1.5rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-glow {
+    background: linear-gradient(135deg, var(--accent2), #4f46e5);
+    border: none;
+    border-radius: 8px;
+    padding: 0.65rem 1.8rem;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0 0 20px var(--accent2)66;
+    transition: box-shadow 0.2s, transform 0.1s;
+  }
+  .btn-glow:hover { box-shadow: 0 0 30px var(--accent2)99; transform: translateY(-1px); }
+
+  /* STATS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .stat-card:hover { border-color: var(--accent); }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+  .stat-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .stat-label { color: var(--muted); font-size: 0.8rem; margin-top: 0.2rem; }
+
+  /* SECTION TITLE */
+  .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .section-title h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .section-title a {
+    color: var(--accent);
+    font-size: 0.82rem;
+    text-decoration: none;
+    border: 1px solid var(--accent)55;
+    padding: 0.3rem 0.8rem;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .section-title a:hover { background: var(--accent)11; }
+
+  /* SERVICES GRID */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .service-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent2)08, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .service-card:hover { border-color: var(--accent2)88; transform: translateY(-2px); }
+  .service-card:hover::after { opacity: 1; }
+  .svc-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 0.9rem;
+  }
+  .svc-icon.blue { background: #00e5ff18; }
+  .svc-icon.purple { background: #7c3aed18; }
+  .svc-icon.amber { background: #f59e0b18; }
+  .svc-icon.green { background: #10b98118; }
+  .svc-icon.pink { background: #ec489918; }
+  .svc-icon.red { background: #ef444418; }
+  .service-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .service-card p { color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
+  .svc-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+  .svc-tag {
+    background: var(--surface2);
+    border-radius: 4px;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+
+  /* COURSES */
+  .courses-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  .course-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .course-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .course-thumb {
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    position: relative;
+  }
+  .course-thumb.dm { background: linear-gradient(135deg, #00e5ff22, #7c3aed22); }
+  .course-thumb.seo { background: linear-gradient(135deg, #10b98122, #059f6422); }
+  .course-thumb.fl { background: linear-gradient(135deg, #f59e0b22, #ef444422); }
+  .course-thumb.wd { background: linear-gradient(135deg, #7c3aed22, #4f46e522); }
+  .course-body { padding: 1rem; }
+  .course-body h3 { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .course-body p { color: var(--muted); font-size: 0.77rem; }
+  .course-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .course-price { color: var(--accent); font-weight: 700; font-family: 'Syne', sans-serif; }
+  .course-level {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    background: var(--surface2);
+    color: var(--muted);
+  }
+
+  /* FREELANCERS */
+  .freelancers-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  .freelancer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .freelancer-card:hover { border-color: var(--accent); }
+  .fl-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .fl-verified {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 16px;
+    height: 16px;
+    background: var(--success);
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    font-size: 0.55rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fl-info h4 { font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; }
+  .fl-info p { color: var(--muted); font-size: 0.75rem; margin-top: 0.15rem; }
+  .fl-stars { color: var(--accent3); font-size: 0.75rem; margin-top: 0.2rem; }
+
+  /* TEAM / REFERRAL */
+  .referral-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+  }
+  .referral-highlight {
+    background: linear-gradient(135deg, var(--accent2)18, var(--accent)10);
+    border: 1px solid var(--accent2)44;
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+  .earn-amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--accent3);
+  }
+  .earn-label { color: var(--muted); font-size: 0.82rem; margin-top: 0.25rem; }
+  .steps { display: flex; flex-direction: column; gap: 0.75rem; }
+  .step {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent2);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-text h4 { font-size: 0.85rem; font-weight: 600; }
+  .step-text p { font-size: 0.78rem; color: var(--muted); margin-top: 0.1rem; }
+
+  /* PAYMENT METHODS */
+  .payment-row { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+  .payment-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .payment-pill .num { color: var(--muted); font-size: 0.78rem; }
+
+  /* WITHDRAW */
+  .withdraw-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+  }
+  .withdraw-options { display: flex; flex-direction: column; gap: 0.75rem; margin: 1rem 0; }
+  .withdraw-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.2rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .withdraw-opt:hover { border-color: var(--accent); }
+  .withdraw-opt-left { display: flex; align-items: center; gap: 0.75rem; }
+  .withdraw-opt-icon { font-size: 1.4rem; }
+  .withdraw-opt-label { font-size: 0.85rem; font-weight: 600; }
+  .withdraw-opt-sub { font-size: 0.75rem; color: var(--muted); }
+  .min-badge {
+    background: var(--accent)18;
+    color: var(--accent);
+    border: 1px solid var(--accent)44;
+    border-radius: 4px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  /* SHOP */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .shop-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .shop-card:hover { border-color: var(--accent3); transform: translateY(-2px); }
+  .shop-thumb {
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    background: var(--surface2);
+  }
+  .shop-body { padding: 0.9rem; }
+  .shop-body h4 { font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700; }
+  .shop-body p { color: var(--muted); font-size: 0.75rem; margin-top: 0.2rem; }
+  .shop-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 0.9rem;
+    border-top: 1px solid var(--border);
+  }
+  .shop-price { color: var(--accent3); font-weight: 700; font-family: 'Syne', sans-serif; font-size: 0.9rem; }
+  .btn-buy {
+    background: var(--accent3);
+    border: none;
+    border-radius: 6px;
+    padding: 0.3rem 0.8rem;
+    color: #000;
+    font-weight: 700;
+    font-size: 0.75rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* AUTH SECTION */
+  .auth-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .auth-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.75rem;
+  }
+  .auth-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .form-group { margin-bottom: 0.9rem; }
+  .form-label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+  .form-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--muted); }
+  .form-submit {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent2), #4f46e5);
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: opacity 0.2s;
+  }
+  .form-submit:hover { opacity: 0.85; }
+  .lang-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .lang-opt {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .lang-opt:hover, .lang-opt.active { border-color: var(--accent); color: var(--accent); }
+
+  /* SUPPORT */
+  .support-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .support-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .support-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .support-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+  .support-card h3 { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .support-card p { color: var(--muted); font-size: 0.78rem; }
+
+  /* FOOTER */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    margin-top: 4rem;
+  }
+  .footer-inner {
+    max-width: 1400px;
+    margin: auto;
+    padding: 2.5rem 2rem;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 2rem;
+  }
+  .footer-brand .logo { font-size: 1.1rem; margin-bottom: 0.75rem; display: block; }
+  .footer-brand p { color: var(--muted); font-size: 0.82rem; line-height: 1.6; max-width: 220px; }
+  .footer-tagline {
+    margin-top: 1rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .footer-col h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 0.9rem;
+    color: var(--text);
+  }
+  .footer-col a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--accent); }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding: 1rem 2rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    max-width: 1400px;
+    margin: auto;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: #000000cc;
+    backdrop-filter: blur(8px);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    max-width: 420px;
+    width: 90%;
+    transform: translateY(20px);
+    transition: transform 0.3s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.3rem 0.6rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .modal { position: relative; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    .header-top { padding: 0 1rem; }
+    main { padding: 1rem; }
+    .hero { padding: 2.5rem 1.5rem; }
+    .services-grid, .two-col, .auth-section { grid-template-columns: 1fr; }
+    .courses-grid, .freelancers-grid { grid-template-columns: 1fr; }
+    .shop-grid { grid-template-columns: repeat(2, 1fr); }
+    .support-cards { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .search-box { display: none; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero, .stat-card, .service-card, .course-card { animation: fadeUp 0.5s ease both; }
+  .stat-card:nth-child(2) { animation-delay: 0.05s; }
+  .stat-card:nth-child(3) { animation-delay: 0.1s; }
+  .stat-card:nth-child(4) { animation-delay: 0.15s; }
+
+  /* GLOW DOTS */
+  .glow-dot {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+    opacity: 0.15;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <div class="logo">Digital Skills <span>Lab</span></div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search services, courses, freelancers...">
+    </div>
+    <div class="header-actions">
+      <a class="icon-btn" title="Contact / Email">📧</a>
+      <a class="icon-btn" title="Notifications">🔔</a>
+      <button class="btn-primary" onclick="openModal('login')">Login</button>
+      <button class="btn-primary" onclick="openModal('register')" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">Register</button>
+    </div>
+  </div>
+
+  <!-- NOTICE BAR -->
+  <div class="notice-bar">
+    <span class="notice-label">📢 NOTICE</span>
+    <div class="notice-scroll">
+      <span class="notice-text">🎉 New courses added! | 💰 Earn 65 BDT per referral – Become a Verified Member for just 100 BDT | 🚀 Top Freelancers now hiring! | 📱 Bkash: 01876846437 | Nagad: 01625346396 | 🌟 Welcome to Digital Skills Lab – Learn → Work → Earn → Grow!</span>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#home" class="nav-link active">🏠 Home</a>
+      <a href="#services" class="nav-link">⚡ All Services</a>
+      <a href="#freelancers" class="nav-link">🏆 Top Freelancers</a>
+      <a href="#withdraw" class="nav-link">💰 Withdraw</a>
+      <a href="#team" class="nav-link">👥 My Team</a>
+      <a href="#courses" class="nav-link">🎓 Courses</a>
+      <a href="#shop" class="nav-link">🛒 Shop</a>
+      <a href="#support" class="nav-link">📞 Support</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section id="home" class="hero">
+    <div class="glow-dot" style="width:300px;height:300px;background:var(--accent2);top:-100px;left:-50px;"></div>
+    <div class="glow-dot" style="width:200px;height:200px;background:var(--accent);bottom:-50px;right:-30px;"></div>
+    <div class="hero-badge">🚀 The Ultimate Digital Platform</div>
+    <h1>Digital Skills Lab</h1>
+    <p>Learn professional digital skills, sell services, build your freelancing career, and earn money — all in one platform.</p>
+    <div class="hero-pills">
+      <div class="pill"><span class="dot"></span> Learn Digital Skills</div>
+      <div class="pill"><span class="dot" style="background:var(--accent2)"></span> Buy & Sell Services</div>
+      <div class="pill"><span class="dot" style="background:var(--accent3)"></span> Earn via Referrals</div>
+      <div class="pill"><span class="dot" style="background:var(--success)"></span> Build Your Career</div>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-glow" onclick="openModal('register')">🚀 Get Started Free</button>
+      <button class="btn-outline">📖 Explore Courses</button>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-num">10K+</div>
+      <div class="stat-label">Active Members</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📚</div>
+      <div class="stat-num">50+</div>
+      <div class="stat-label">Courses Available</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💼</div>
+      <div class="stat-num">200+</div>
+      <div class="stat-label">Services Listed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-num">৳65</div>
+      <div class="stat-label">Per Referral Earned</div>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-title">
+      <h2>⚡ Our Complete Services</h2>
+      <a href="#">View All →</a>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="svc-icon blue">📊</div>
+        <h3>Digital Marketing</h3>
+        <p>Full-service digital marketing including social media, SEO, content, email, and paid ads.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Facebook</span><span class="svc-tag">Instagram</span>
+          <span class="svc-tag">TikTok</span><span class="svc-tag">SEO</span>
+          <span class="svc-tag">Google Ads</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="svc-icon purple">🔍</div>
+        <h3>SEO Services</h3>
+        <p>Complete search engine optimization — On-Page, Off-Page, Technical & Local SEO.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">On-Page</span><span class="svc-tag">Off-Page</span>
+          <span class="svc-tag">Technical</span><span class="svc-tag">Local SEO</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="svc-icon green">💻</div>
+        <h3>Web Development</h3>
+        <p>Responsive websites, e-commerce, landing pages, mobile apps & custom software.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Web Design</span><span class="svc-tag">E-commerce</span>
+          <span class="svc-tag">Landing Page</span><span class="svc-tag">Mobile App</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="svc-icon pink">🎨</div>
+        <h3>Design & Creative</h3>
+        <p>Graphic design, logo, banner, UI/UX design, and brand identity creation.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Logo</span><span class="svc-tag">Banner</span>
+          <span class="svc-tag">UI/UX</span><span class="svc-tag">Brand</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="svc-icon amber">📹</div>
+        <h3>YouTube & Video</h3>
+        <p>YouTube marketing, video editing, content creation and channel growth strategy.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">YouTube</span><span class="svc-tag">Video Edit</span>
+          <span class="svc-tag">Content</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="svc-icon red">🛠️</div>
+        <h3>Business Support</h3>
+        <p>Data entry, virtual assistant, lead generation, translation & business automation.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Data Entry</span><span class="svc-tag">VA</span>
+          <span class="svc-tag">Leads</span><span class="svc-tag">Translation</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COURSES + FREELANCERS -->
+  <div class="two-col" style="margin-top:2rem;">
+    <!-- COURSES -->
+    <section id="courses">
+      <div class="section-title">
+        <h2>🎓 Courses</h2>
+        <a href="#">All Courses →</a>
+      </div>
+      <div class="courses-grid">
+        <div class="course-card">
+          <div class="course-thumb dm">📊</div>
+          <div class="course-body">
+            <h3>Digital Marketing Full Course</h3>
+            <p>Complete training from basics to advanced digital marketing.</p>
+          </div>
+          <div class="course-footer">
+            <span class="course-price">৳1,500</span>
+            <span class="course-level">Beginner</span>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="course-thumb seo">🔍</div>
+          <div class="course-body">
+            <h3>SEO Mastery Course</h3>
+            <p>Master on-page, off-page & technical SEO skills.</p>
+          </div>
+          <div class="course-footer">
+            <span class="course-price">৳1,200</span>
+            <span class="course-level">Intermediate</span>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="course-thumb fl">💼</div>
+          <div class="course-body">
+            <h3>Freelancing Training</h3>
+            <p>Build a successful career on Fiverr, Upwork & more.</p>
+          </div>
+          <div class="course-footer">
+            <span class="course-price">৳2,000</span>
+            <span class="course-level">Beginner</span>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="course-thumb wd">💻</div>
+          <div class="course-body">
+            <h3>Web Design & Dev</h3>
+            <p>Build modern responsive websites from scratch.</p>
+          </div>
+          <div class="course-footer">
+            <span class="course-price">৳2,500</span>
+            <span class="course-level">Advanced</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FREELANCERS -->
+    <section id="freelancers">
+      <div class="section-title">
+        <h2>🏆 Top Freelancers</h2>
+        <a href="#">View All →</a>
+      </div>
+      <div class="freelancers-grid">
+        <div class="freelancer-card">
+          <div class="fl-avatar">🧑<div class="fl-verified">✓</div></div>
+          <div class="fl-info">
+            <h4>Rahim Ahmed</h4>
+            <p>Digital Marketing Expert</p>
+            <div class="fl-stars">★★★★★</div>
+          </div>
+        </div>
+        <div class="freelancer-card">
+          <div class="fl-avatar">👩<div class="fl-verified">✓</div></div>
+          <div class="fl-info">
+            <h4>Sumaiya Islam</h4>
+            <p>SEO Specialist</p>
+            <div class="fl-stars">★★★★★</div>
+          </div>
+        </div>
+        <div class="freelancer-card">
+          <div class="fl-avatar">👨<div class="fl-verified">✓</div></div>
+          <div class="fl-info">
+            <h4>Karim Hossain</h4>
+            <p>Web Developer</p>
+            <div class="fl-stars">★★★★☆</div>
+          </div>
+        </div>
+        <div class="freelancer-card">
+          <div class="fl-avatar">🧑‍💼<div class="fl-verified">✓</div></div>
+          <div class="fl-info">
+            <h4>Nasrin Akter</h4>
+            <p>Graphic Designer</p>
+            <div class="fl-stars">★★★★★</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TEAM & WITHDRAW -->
+  <div class="two-col">
+    <!-- TEAM -->
+    <section id="team">
+      <div class="section-title"><h2>👥 My Team (Referral)</h2></div>
+      <div class="referral-card">
+        <div class="referral-highlight">
+          <div class="earn-amount">৳65</div>
+          <div class="earn-label">Earned per successful referral</div>
+        </div>
+        <div style="background:var(--accent3)18;border:1px solid var(--accent3)44;border-radius:10px;padding:0.9rem;margin-bottom:1rem;font-size:0.82rem;color:var(--accent3);">
+          ⚠️ To become a Verified Member, pay <strong>100 BDT</strong> and earn 65 BDT per referral.
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-text">
+              <h4>Pay Verification Fee</h4>
+              <p>Send 100 BDT via Bkash or Nagad to become verified.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-text">
+              <h4>Send Screenshot</h4>
+              <p>Send transaction screenshot or Transaction ID.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-text">
+              <h4>Get Verified & Earn</h4>
+              <p>Refer friends and earn 65 BDT per referral!</p>
+            </div>
+          </div>
+        </div>
+        <div class="payment-row">
+          <div class="payment-pill">📱 Bkash <span class="num">01876846437</span></div>
+          <div class="payment-pill">📱 Nagad <span class="num">01625346396</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WITHDRAW -->
+    <section id="withdraw">
+      <div class="section-title"><h2>💰 Withdraw</h2></div>
+      <div class="withdraw-card">
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem;">Withdraw your earnings securely via mobile banking.</p>
+        <div class="withdraw-options">
+          <div class="withdraw-opt">
+            <div class="withdraw-opt-left">
+              <div class="withdraw-opt-icon">📱</div>
+              <div>
+                <div class="withdraw-opt-label">Bkash Withdrawal</div>
+                <div class="withdraw-opt-sub">Fast & secure transfer</div>
+              </div>
+            </div>
+            <div class="min-badge">Min ৳50</div>
+          </div>
+          <div class="withdraw-opt">
+            <div class="withdraw-opt-left">
+              <div class="withdraw-opt-icon">💳</div>
+              <div>
+                <div class="withdraw-opt-label">Nagad Withdrawal</div>
+                <div class="withdraw-opt-sub">Quick mobile banking</div>
+              </div>
+            </div>
+            <div class="min-badge">Min ৳50</div>
+          </div>
+          <div class="withdraw-opt">
+            <div class="withdraw-opt-left">
+              <div class="withdraw-opt-icon">📶</div>
+              <div>
+                <div class="withdraw-opt-label">Mobile Recharge</div>
+                <div class="withdraw-opt-sub">Recharge any operator</div>
+              </div>
+            </div>
+            <div class="min-badge">Min ৳20</div>
+          </div>
+        </div>
+        <button class="form-submit">Request Withdrawal</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- SHOP -->
+  <section id="shop" style="margin-bottom:2rem;">
+    <div class="section-title">
+      <h2>🛒 Shop</h2>
+      <a href="#">View All Products →</a>
+    </div>
+    <div class="shop-grid">
+      <div class="shop-card">
+        <div class="shop-thumb">📦</div>
+        <div class="shop-body">
+          <h4>Social Media Package</h4>
+          <p>Complete social media management bundle</p>
+        </div>
+        <div class="shop-footer">
+          <span class="shop-price">৳500</span>
+          <button class="btn-buy">Buy Now</button>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-thumb">🎨</div>
+        <div class="shop-body">
+          <h4>Logo Design Pack</h4>
+          <p>Professional logo with unlimited revisions</p>
+        </div>
+        <div class="shop-footer">
+          <span class="shop-price">৳800</span>
+          <button class="btn-buy">Buy Now</button>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-thumb">📈</div>
+        <div class="shop-body">
+          <h4>SEO Starter Kit</h4>
+          <p>On-page optimization & keyword research</p>
+        </div>
+        <div class="shop-footer">
+          <span class="shop-price">৳1,200</span>
+          <button class="btn-buy">Buy Now</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTH -->
+  <div class="auth-section" id="auth">
+    <div class="auth-card">
+      <h3>📝 Register</h3>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-input" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" class="form-input" placeholder="01XXXXXXXXX">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="you@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password (min. 6 digits)</label>
+        <input type="password" class="form-input" placeholder="••••••">
+      </div>
+      <button class="form-submit">Create Account 🚀</button>
+    </div>
+    <div class="auth-card">
+      <h3>🔑 Login</h3>
+      <div class="form-group">
+        <label class="form-label">Phone / Email</label>
+        <input type="text" class="form-input" placeholder="Phone or Email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" placeholder="••••••">
+      </div>
+      <button class="form-submit" style="margin-top:0.5rem;">Login →</button>
+
+      <div style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1.25rem;">
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem;">🌍 Choose Language</p>
+        <div class="lang-options">
+          <div class="lang-opt active">🇺🇸 English</div>
+          <div class="lang-opt">🇧🇩 বাংলা</div>
+          <div class="lang-opt">🇸🇦 العربية</div>
+          <div class="lang-opt">🇵🇰 اردو</div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.25rem;border-top:1px solid var(--border);padding-top:1.25rem;">
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem;">⚙️ Account Settings</p>
+        <div style="display:flex;gap:0.75rem;">
+          <button class="btn-outline" style="flex:1;font-size:0.8rem;padding:0.5rem;">🔒 Change Password</button>
+          <button class="btn-outline" style="flex:1;font-size:0.8rem;padding:0.5rem;color:var(--danger);border-color:var(--danger)22;">🚪 Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPPORT -->
+  <section id="support">
+    <div class="section-title"><h2>📞 Support Center</h2></div>
+    <div class="support-cards">
+      <div class="support-card">
+        <div class="support-icon">💬</div>
+        <h3>WhatsApp Support</h3>
+        <p>01625316396<br><span style="color:var(--accent);font-size:0.75rem;">Available 9AM–10PM</span></p>
+      </div>
+      <div class="support-card">
+        <div class="support-icon">📘</div>
+        <h3>Facebook Page</h3>
+        <p>Digital Skills Lab<br><span style="color:var(--accent);font-size:0.75rem;">Message us anytime</span></p>
+      </div>
+      <div class="support-card">
+        <div class="support-icon">▶️</div>
+        <h3>YouTube Channel</h3>
+        <p>Digital Skills Lab<br><span style="color:var(--accent);font-size:0.75rem;">Tutorials & guides</span></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo">Digital Skills <span>Lab</span></span>
+      <p>The ultimate platform to learn digital skills, sell services, build a team, and earn online.</p>
+      <div class="footer-tagline">Learn → Work → Earn → Grow 🚀</div>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="#">Digital Marketing</a>
+      <a href="#">SEO Services</a>
+      <a href="#">Web Development</a>
+      <a href="#">Graphic Design</a>
+      <a href="#">Video Editing</a>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <a href="#">All Courses</a>
+      <a href="#">Top Freelancers</a>
+      <a href="#">Referral System</a>
+      <a href="#">Shop</a>
+      <a href="#">Withdraw</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Support Center</a>
+      <a href="#">WhatsApp</a>
+      <a href="#">Facebook Page</a>
+      <a href="#">YouTube Channel</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2024 Digital Skills Lab. All rights reserved.
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+  // Nav active on scroll
+  const sections = document.querySelectorAll('section[id], div[id="home"]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+    });
+    navLinks.forEach(l => {
+      l.classList.remove('active');
+      if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+    });
+  });
+
+  // Language toggle
+  document.querySelectorAll('.lang-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.lang-opt').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+    });
+  });
+
+  // Modal
+  function openModal(type) {
+    const modal = document.getElementById('modal');
+    const body = document.getElementById('modal-body');
+    if (type === 'login') {
+      body.innerHTML = `
+        <h3 style="font-family:'Syne',sans-serif;margin-bottom:1rem;">🔑 Login</h3>
+        <div class="form-group"><label class="form-label">Phone / Email</label><input class="form-input" placeholder="Phone or Email" style="width:100%"></div>
+        <div class="form-group" style="margin-top:0.75rem;"><label class="form-label">Password</label><input type="password" class="form-input" placeholder="••••••" style="width:100%"></div>
+        <button class="form-submit" style="width:100%;margin-top:1rem;">Login →</button>
+        <p style="text-align:center;margin-top:0.75rem;font-size:0.8rem;color:var(--muted);">Don't have an account? <span onclick="openModal('register')" style="color:var(--accent);cursor:pointer;">Register</span></p>`;
+    } else {
+      body.innerHTML = `
+        <h3 style="font-family:'Syne',sans-serif;margin-bottom:1rem;">📝 Create Account</h3>
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" placeholder="Your full name" style="width:100%"></div>
+        <div class="form-group" style="margin-top:0.75rem;"><label class="form-label">Phone</label><input class="form-input" placeholder="01XXXXXXXXX" style="width:100%"></div>
+        <div class="form-group" style="margin-top:0.75rem;"><label class="form-label">Email</label><input class="form-input" placeholder="you@email.com" style="width:100%"></div>
+        <div class="form-group" style="margin-top:0.75rem;"><label class="form-label">Password (min. 6)</label><input type="password" class="form-input" placeholder="••••••" style="width:100%"></div>
+        <button class="form-submit" style="width:100%;margin-top:1rem;">🚀 Register Now</button>
+        <p style="text-align:center;margin-top:0.75rem;font-size:0.8rem;color:var(--muted);">Already a member? <span onclick="openModal('login')" style="color:var(--accent);cursor:pointer;">Login</span></p>`;
+    }
+    modal.classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+</script>
+</body>
+</html>
